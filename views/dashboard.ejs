@@ -1,0 +1,75 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 style="margin: 0;">Dashboard</h2>
+    <p class="text-muted" style="margin: 0.25rem 0 0 0; font-size: 0.9rem;">Manage your notes</p>
+  </div>
+  <div>
+    <a href="/notes/create" class="btn btn-success btn-sm">+ New Note</a>
+    <a href="/profile" class="btn btn-outline-secondary btn-sm">Profile</a>
+  </div>
+</div>
+
+<div class="card mb-4" style="background: linear-gradient(135deg, rgba(124,92,255,0.08), rgba(0,212,255,0.04))">
+  <div class="card-body">
+    <form class="d-flex" method="get" action="/dashboard" style="gap: 0.75rem;">
+      <input name="q" class="form-control" placeholder="🔍 Search notes..." value="<%= q %>" style="flex: 1;">
+      <button class="btn btn-primary">Search</button>
+    </form>
+    
+    <% if (tags.length > 0) { %>
+      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+        <div style="margin-bottom: 0.75rem; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600;">Tags:</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <% tags.forEach(t => { %>
+            <a class="badge" href="/dashboard?tag=<%= encodeURIComponent(t) %>" style="padding: 0.6rem 1rem; cursor: pointer;">
+              <%= t %>
+            </a>
+          <% }) %>
+          <% if (tag) { %>
+            <a class="badge" href="/dashboard" style="background: linear-gradient(90deg, var(--danger), rgba(255,107,107,0.5)) !important; color: white; cursor: pointer;">
+              ✕ Clear Filter
+            </a>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+  <% if (notes.length === 0) { %>
+    <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+        <p style="font-size: 1.1rem; color: var(--text-primary);">📝 No notes found. Create your first note!</p>
+      <a href="/notes/create" class="btn btn-primary mt-3">Create Note</a>
+    </div>
+  <% } %>
+
+  <% notes.forEach(note => { %>
+    <div class="note-card <%= note.pinned ? 'note-pinned' : '' %>">
+      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+        <div class="note-title" style="flex: 1;"><%= note.title %></div>
+        <% if (note.pinned) { %>
+          <span class="badge" style="background: linear-gradient(90deg, var(--warn), rgba(255,165,45,0.5)) !important; color: #fff; margin-left: 0.5rem;">📌</span>
+        <% } %>
+      </div>
+      <p class="note-content" style="max-height: 5rem; overflow: hidden; text-overflow: ellipsis;"><%= note.content %></p>
+      <% if (note.tags.length > 0) { %>
+        <div style="margin: 0.75rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <% note.tags.forEach(t => { %>
+            <a href="/dashboard?tag=<%= encodeURIComponent(t) %>" class="badge" style="cursor: pointer; font-size: 0.75rem; padding: 0.35rem 0.6rem;">
+              #<%= t %>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+      <p class="note-meta"><%= new Date(note.updatedAt).toLocaleDateString() %></p>
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <a href="/notes/<%= note._id %>" class="btn btn-sm btn-outline-primary" style="flex: 1; font-size: 0.85rem;">View</a>
+        <a href="/notes/edit/<%= note._id %>" class="btn btn-sm btn-outline-secondary" style="flex: 1; font-size: 0.85rem;">Edit</a>
+        <form action="/notes/delete/<%= note._id %>" method="post" style="display: flex; flex: 1;">
+          <button class="btn btn-sm btn-outline-danger" style="width: 100%; font-size: 0.85rem;" onclick="return confirm('Delete this note?')">Delete</button>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</div>

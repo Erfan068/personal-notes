@@ -1,0 +1,40 @@
+<div style="max-width: 800px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-body">
+      <h2 style="margin-bottom: 1.5rem;">
+        <%= note && note._id ? '✏️ Edit Note' : '📝 Create New Note' %>
+      </h2>
+      
+      <form action="<%= action %>" method="post">
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input name="title" class="form-control" value="<%= note.title || '' %>" placeholder="Give your note a title..." required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Content</label>
+          <textarea name="content" class="form-control" rows="8" placeholder="Write your note content here..."><%= note.content || '' %></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Tags <span class="text-muted" style="font-weight: 400;">(comma separated)</span></label>
+          <input name="tags" class="form-control" value="<%= (note.tags || []).join(', ') %>" placeholder="e.g., work, important, personal">
+        </div>
+        
+        <div class="form-group">
+          <div class="form-check">
+            <input name="pinned" class="form-check-input" type="checkbox" id="pinned" <%= note.pinned ? 'checked' : '' %>>
+            <label class="form-check-label" for="pinned">
+              Pin this note to the top
+            </label>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Note</button>
+          <a href="/dashboard" class="btn btn-outline-secondary" style="flex: 1;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
